@@ -112,11 +112,13 @@ public sealed class ModConfig
         MigrateOldDefaults();
     }
 
-    private const int CurrentConfigVersion = 1;
-    private const string LegacyColorHex = "#FFE4EC";
+    private const int CurrentConfigVersion = 3;
+
+    // Previous default beam colors: 1.0.0–1.0.1, 1.0.2 and the 1.0.3 test build.
+    private static readonly string[] LegacyColorHexes = { "#FFE4EC", "#FFDCC8", "#FFD4C4" };
 
     /// <summary>
-    /// Runs once per config file: values still at an old default move to the new default, while values
+    /// Runs once per config version: values still at an old default move to the new default, while values
     /// the player chose are kept. Bumping the version afterwards lets players pick an old value again.
     /// </summary>
     private void MigrateOldDefaults()
@@ -126,9 +128,14 @@ public sealed class ModConfig
             return;
         }
 
-        if (string.Equals(LightColorHex.Value.Trim(), LegacyColorHex, System.StringComparison.OrdinalIgnoreCase))
+        string color = LightColorHex.Value.Trim();
+        foreach (string legacy in LegacyColorHexes)
         {
-            LightColorHex.Value = BeamLight.DefaultColorHex;
+            if (string.Equals(color, legacy, System.StringComparison.OrdinalIgnoreCase))
+            {
+                LightColorHex.Value = BeamLight.DefaultColorHex;
+                break;
+            }
         }
 
         ConfigVersion.Value = CurrentConfigVersion;

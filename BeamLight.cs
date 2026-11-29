@@ -13,8 +13,8 @@ namespace LighthouseFlashlight;
 /// </summary>
 internal static class BeamLight
 {
-    internal const string DefaultColorHex = "#FFDCC8";
-    internal static readonly Color DefaultColor = new(1f, 220f / 255f, 200f / 255f, 1f);
+    internal const string DefaultColorHex = "#FFCEBE";
+    internal static readonly Color DefaultColor = new(1f, 206f / 255f, 190f / 255f, 1f);
 
     internal sealed class Snapshot
     {

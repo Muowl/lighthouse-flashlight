@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Fixed the Lighthouse disappearing after reloading a save. The item is cloned with LethalLib, whose template is hidden from Unity scene searches, and spawned copies inherited that, so the game never wrote them to the save file. Spawned Lighthouses are now visible to the game like any vanilla item.
+- Slightly warmer default beam color `#FFCEBE` that keeps the rosy tint (was `#FFDCC8`). Configs still on a previous default are upgraded once; custom colors are kept.
+- Logs a short diagnostic line when the ship's items are saved.
+
 ## 1.0.2
 
 - Fixed the pocketed (shoulder/helmet) light becoming several times brighter after switching slots: HDRP skipped its lumen conversion when the beam was applied more than once.
