@@ -10,7 +10,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "Muowl.LighthouseFlashlight";
     public const string PluginName = "Lighthouse Flashlight";
-    public const string PluginVersion = "1.0.1";
+    public const string PluginVersion = "1.0.2";
 
     internal static ManualLogSource Log { get; private set; } = null!;
     internal static ModConfig ModConfig { get; private set; } = null!;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed the pocketed (shoulder/helmet) light becoming several times brighter after switching slots: HDRP skipped its lumen conversion when the beam was applied more than once.
+- The shoulder/helmet light now stays in sync with the Lighthouse beam however it is turned on (slot switching, mouse wheel, `FlashlightToggle`, other players' view, late joiners).
+- Warmer default beam color `#FFDCC8` (was `#FFE4EC`, which turned lilac when overexposed). Configs still on the old default are upgraded once; custom colors are kept.
+- The vanilla Pro-flashlight is now found by its exact name before falling back to type ID 0.
+- Logs light diagnostics (unit, intensity, shadows) at startup to help tune brightness.
+
 ## 1.0.1
 
 - New minimalist package icon.
