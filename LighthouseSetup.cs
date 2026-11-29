@@ -48,7 +48,6 @@ internal static class LighthouseSetup
             return null;
         }
 
-        GameObject? fallbackFlashlight = null;
         foreach (NetworkPrefab netPrefab in manager.NetworkConfig.Prefabs.Prefabs)
         {
             GameObject? prefab = netPrefab?.Prefab;
@@ -68,11 +67,9 @@ internal static class LighthouseSetup
             {
                 return prefab;
             }
-
-            fallbackFlashlight ??= prefab;
         }
 
-        return fallbackFlashlight;
+        return null;
     }
 
     private static void RegisterLighthouseFlashlight(GameObject proPrefab)
@@ -122,7 +119,7 @@ internal static class LighthouseSetup
         infoNode.clearPreviousText = true;
         infoNode.displayText =
             $"{cfg.ItemName.Value}\n\n" +
-            $"High-output white beam built for long-range visibility.\n" +
+            $"High-output warm-rosy beam built for wide, long-range visibility.\n" +
             $"Battery life: {cfg.BatteryDurationMinutes.Value:0.#} minutes.\n" +
             $"Weight: {cfg.WeightLbs.Value:0.#} lbs.\n\n";
 
@@ -251,7 +248,7 @@ internal static class LighthouseSetup
             }
 
             copy.SetPixels(pixels);
-            copy.Apply();
+            copy.Apply(updateMipmaps: true, makeNoLongerReadable: true);
             return copy;
         }
         catch (Exception ex)
@@ -309,7 +306,7 @@ internal static class LighthouseSetup
         Graphics.Blit(source, rt);
         RenderTexture.active = rt;
 
-        Texture2D copy = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+        Texture2D copy = new Texture2D(source.width, source.height, TextureFormat.RGBA32, mipChain: true);
         copy.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
 
         RenderTexture.active = prev;

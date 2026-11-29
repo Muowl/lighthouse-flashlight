@@ -24,7 +24,8 @@ Run the game once with the mod installed to generate `BepInEx/config/felip.Light
 | `Range` | `220` | Beam reach in meters |
 | `SpotAngle` / `InnerSpotAngle` | `155` / `115` | Outer and inner cone angles in degrees |
 | `ColorHex` | `#FFE4EC` | Light color in hex |
-| `VolumetricDimmer` | `0.08` | Fog glare multiplier (`0` to `2`) |
+| `VolumetricDimmer` | `0.08` | Fog glare multiplier (`0` = none, `1` = full, max `2`) |
+| `GlowIntensity` / `GlowRange` | `35` / `12` | Near-lens ambient fill intensity and range in meters |
 | `BodyColorHex` | `#FFB8D6` | Flashlight body and icon tint in hex |
 
 ## Requirements
@@ -32,7 +33,7 @@ Run the game once with the mod installed to generate `BepInEx/config/felip.Light
 - [BepInExPack](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/)
 - [LethalLib](https://thunderstore.io/c/lethal-company/p/Evaisa/LethalLib/)
 
-All players in a multiplayer lobby need the mod installed.
+All players in a multiplayer lobby need the mod installed and should use the same config values (config is not synced over the network).
 
 ## Building from source
 

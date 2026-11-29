@@ -21,6 +21,7 @@ internal static class HelmetLightPatch
         public float SpotAngle;
         public float InnerSpotAngle;
         public bool HasHd;
+        public float HdIntensity;
         public float VolumetricDimmer;
         public bool AffectsVolumetric;
         public float InnerSpotPercent;
@@ -73,6 +74,7 @@ internal static class HelmetLightPatch
         if (hd != null)
         {
             snap.HasHd = true;
+            snap.HdIntensity = hd.intensity;
             snap.VolumetricDimmer = hd.volumetricDimmer;
             snap.AffectsVolumetric = hd.affectsVolumetric;
             snap.InnerSpotPercent = hd.innerSpotPercent;
@@ -92,7 +94,7 @@ internal static class HelmetLightPatch
         HDAdditionalLightData? hd = light.GetComponent<HDAdditionalLightData>();
         if (hd != null && snap.HasHd)
         {
-            hd.intensity = snap.Intensity;
+            hd.intensity = snap.HdIntensity;
             hd.volumetricDimmer = snap.VolumetricDimmer;
             hd.affectsVolumetric = snap.AffectsVolumetric;
             hd.innerSpotPercent = snap.InnerSpotPercent;

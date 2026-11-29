@@ -1,0 +1,10 @@
+{
+  "name": "LighthouseFlashlight",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/Muowl/lighthouse-flashlight",
+  "description": "Adds the Lighthouse Flashlight: a wide-angle, long-range, rosy-warm flashlight with 20-minute battery life and full BepInEx config.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2100",
+    "Evaisa-LethalLib-1.2.0"
+  ]
+}
