@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- New minimalist package icon.
+
 ## 1.0.0
 
 - Initial release of Lighthouse Flashlight.
