@@ -2,102 +2,122 @@ using System.Runtime.CompilerServices;
 using GameNetcodeStuff;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.Rendering.HighDefinition;
 
 namespace LighthouseFlashlight;
 
-internal sealed class LighthouseMarker : MonoBehaviour
-{
-}
-
+/// <summary>
+/// The Lighthouse keeps flashlightTypeID 0, so it shares the Pro-flashlight's helmet light. That light
+/// is switched on from several places that never call ChangeHelmetLight (vanilla PocketItem and its
+/// ClientRpc, mods such as FlashlightToggle), and SwitchToItemSlot calls EquipItem before updating
+/// currentlyHeldObjectServer. Instead of guessing at those call sites, the beam profile is reconciled
+/// once per frame in LateUpdate, which runs for every player (local and remote) before rendering.
+/// </summary>
 [HarmonyPatch(typeof(PlayerControllerB))]
 internal static class HelmetLightPatch
 {
-    private sealed class LightSnapshot
+    private sealed class HelmetState
     {
-        public Color Color;
-        public float Intensity;
-        public float Range;
-        public float SpotAngle;
-        public float InnerSpotAngle;
-        public bool HasHd;
-        public float HdIntensity;
-        public float VolumetricDimmer;
-        public bool AffectsVolumetric;
-        public float InnerSpotPercent;
+        public HelmetState(BeamLight.Snapshot vanilla)
+        {
+            Vanilla = vanilla;
+        }
+
+        public BeamLight.Snapshot Vanilla { get; }
+        public bool LighthouseApplied { get; set; }
     }
 
-    private static readonly ConditionalWeakTable<Light, LightSnapshot> VanillaSnapshots = new();
+    private static readonly ConditionalWeakTable<Light, HelmetState> States = new();
+    private static bool _loggedDiagnostics;
 
-    [HarmonyPatch("ChangeHelmetLight")]
+    [HarmonyPatch("LateUpdate")]
     [HarmonyPostfix]
-    private static void OnChangeHelmetLight(PlayerControllerB __instance, int lightNumber, bool enable)
+    private static void SyncHelmetLight(PlayerControllerB __instance)
     {
-        if (lightNumber != 0 || __instance == null || __instance.helmetLight == null)
+        Light? helmet = __instance.helmetLight;
+
+        // An unlit helmet light is invisible: it keeps its current profile until a flashlight lights it.
+        if (helmet == null || !helmet.enabled)
         {
             return;
         }
 
-        Light helmetLight = __instance.helmetLight;
-        LightSnapshot vanilla = VanillaSnapshots.GetValue(helmetLight, CaptureSnapshot);
-
-        bool isLighthouse = IsLighthouseFlashlight(__instance.pocketedFlashlight) ||
-                            IsLighthouseFlashlight(__instance.currentlyHeldObjectServer);
-
-        if (enable && isLighthouse)
+        FlashlightItem? source = FindLitFlashlight(__instance);
+        if (source == null)
         {
-            LighthouseSetup.ApplyBeamSettings(helmetLight, Plugin.ModConfig);
+            return;
+        }
+
+        bool wantLighthouse = LighthouseSetup.IsLighthouse(source);
+        if (!States.TryGetValue(helmet, out HelmetState state))
+        {
+            state = new HelmetState(BeamLight.Capture(helmet));
+            States.Add(helmet, state);
+        }
+
+        if (state.LighthouseApplied == wantLighthouse)
+        {
+            return;
+        }
+
+        if (wantLighthouse)
+        {
+            BeamLight.ApplyLighthouse(helmet, Plugin.ModConfig);
+            LogDiagnosticsOnce(helmet, state.Vanilla);
         }
         else
         {
-            RestoreSnapshot(helmetLight, vanilla);
-        }
-    }
-
-    private static bool IsLighthouseFlashlight(GrabbableObject? item)
-    {
-        return item != null && item.GetComponent<LighthouseMarker>() != null;
-    }
-
-    private static LightSnapshot CaptureSnapshot(Light light)
-    {
-        LightSnapshot snap = new()
-        {
-            Color = light.color,
-            Intensity = light.intensity,
-            Range = light.range,
-            SpotAngle = light.spotAngle,
-            InnerSpotAngle = light.innerSpotAngle
-        };
-
-        HDAdditionalLightData? hd = light.GetComponent<HDAdditionalLightData>();
-        if (hd != null)
-        {
-            snap.HasHd = true;
-            snap.HdIntensity = hd.intensity;
-            snap.VolumetricDimmer = hd.volumetricDimmer;
-            snap.AffectsVolumetric = hd.affectsVolumetric;
-            snap.InnerSpotPercent = hd.innerSpotPercent;
+            BeamLight.Restore(helmet, state.Vanilla);
         }
 
-        return snap;
+        state.LighthouseApplied = wantLighthouse;
     }
 
-    private static void RestoreSnapshot(Light light, LightSnapshot snap)
+    /// <summary>
+    /// The flashlight currently lighting this player's helmet light: the held one (other clients see a
+    /// held flashlight through the helmet light), else the pocketed one, else any lit flashlight in the
+    /// inventory (late joiners never receive pocketedFlashlight).
+    /// </summary>
+    private static FlashlightItem? FindLitFlashlight(PlayerControllerB player)
     {
-        light.color = snap.Color;
-        light.intensity = snap.Intensity;
-        light.range = snap.Range;
-        light.spotAngle = snap.SpotAngle;
-        light.innerSpotAngle = snap.InnerSpotAngle;
-
-        HDAdditionalLightData? hd = light.GetComponent<HDAdditionalLightData>();
-        if (hd != null && snap.HasHd)
+        if (player.currentlyHeldObjectServer is FlashlightItem held && held.isBeingUsed)
         {
-            hd.intensity = snap.HdIntensity;
-            hd.volumetricDimmer = snap.VolumetricDimmer;
-            hd.affectsVolumetric = snap.AffectsVolumetric;
-            hd.innerSpotPercent = snap.InnerSpotPercent;
+            return held;
         }
+
+        if (player.pocketedFlashlight is FlashlightItem pocketed && pocketed.isBeingUsed && pocketed.playerHeldBy == player)
+        {
+            return pocketed;
+        }
+
+        GrabbableObject[]? slots = player.ItemSlots;
+        if (slots == null)
+        {
+            return null;
+        }
+
+        foreach (GrabbableObject slot in slots)
+        {
+            if (slot is FlashlightItem flashlight && flashlight.isBeingUsed)
+            {
+                return flashlight;
+            }
+        }
+
+        return null;
+    }
+
+    private static void LogDiagnosticsOnce(Light helmet, BeamLight.Snapshot vanilla)
+    {
+        if (_loggedDiagnostics)
+        {
+            return;
+        }
+
+        _loggedDiagnostics = true;
+        Plugin.Log.LogInfo(
+            $"[Diag] Helmet light vanilla snapshot: Light.intensity={vanilla.Intensity:0.##}, " +
+            $"hdIntensity={vanilla.HdIntensity:0.##}, spot={vanilla.SpotAngle:0.#}/{vanilla.InnerSpotAngle:0.#}, " +
+            $"range={vanilla.Range:0.#}");
+        BeamLight.LogDiagnostics("Helmet light with Lighthouse beam", helmet);
     }
 }

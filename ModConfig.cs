@@ -21,6 +21,8 @@ public sealed class ModConfig
 
     public ConfigEntry<string> BodyColorHex { get; }
 
+    public ConfigEntry<int> ConfigVersion { get; }
+
     public ModConfig(ConfigFile config)
     {
         ItemName = config.Bind(
@@ -74,8 +76,8 @@ public sealed class ModConfig
         LightColorHex = config.Bind(
             "Lighting",
             "ColorHex",
-            "#FFE4EC",
-            "Light beam color in hex format (#RRGGBB). Default is a warm white with a subtle rosy-pink tint.");
+            BeamLight.DefaultColorHex,
+            "Light beam color in hex format (#RRGGBB). Default is a warm white with a soft peach-rose tint.");
 
         VolumetricDimmer = config.Bind(
             "Lighting",
@@ -100,5 +102,35 @@ public sealed class ModConfig
             "BodyColorHex",
             "#FFB8D6",
             "Tint color applied to the flashlight body and icon (#RRGGBB). Default is a light pink.");
+
+        ConfigVersion = config.Bind(
+            "Internal",
+            "ConfigVersion",
+            0,
+            "Used by the mod to upgrade old default values once. Do not edit.");
+
+        MigrateOldDefaults();
+    }
+
+    private const int CurrentConfigVersion = 1;
+    private const string LegacyColorHex = "#FFE4EC";
+
+    /// <summary>
+    /// Runs once per config file: values still at an old default move to the new default, while values
+    /// the player chose are kept. Bumping the version afterwards lets players pick an old value again.
+    /// </summary>
+    private void MigrateOldDefaults()
+    {
+        if (ConfigVersion.Value >= CurrentConfigVersion)
+        {
+            return;
+        }
+
+        if (string.Equals(LightColorHex.Value.Trim(), LegacyColorHex, System.StringComparison.OrdinalIgnoreCase))
+        {
+            LightColorHex.Value = BeamLight.DefaultColorHex;
+        }
+
+        ConfigVersion.Value = CurrentConfigVersion;
     }
 }

@@ -11,7 +11,16 @@ namespace LighthouseFlashlight;
 internal static class LighthouseSetup
 {
     private const string PrefabName = "LighthouseFlashlightPrefab";
+    private const string ProFlashlightName = "Pro-flashlight";
     private static bool _registered;
+
+    /// <summary>The registered Lighthouse item; every spawned Lighthouse references this exact instance.</summary>
+    internal static Item? LighthouseItem { get; private set; }
+
+    internal static bool IsLighthouse(GrabbableObject item)
+    {
+        return LighthouseItem != null && ReferenceEquals(item.itemProperties, LighthouseItem);
+    }
 
     [HarmonyPatch("Start")]
     [HarmonyPostfix]
@@ -48,6 +57,9 @@ internal static class LighthouseSetup
             return null;
         }
 
+        // Prefer the vanilla item by name; fall back to type ID 0 only if it was renamed, so a modded
+        // flashlight that also uses type ID 0 is never cloned by mistake.
+        GameObject? fallback = null;
         foreach (NetworkPrefab netPrefab in manager.NetworkConfig.Prefabs.Prefabs)
         {
             GameObject? prefab = netPrefab?.Prefab;
@@ -62,14 +74,18 @@ internal static class LighthouseSetup
                 continue;
             }
 
-            if (flashlight.flashlightTypeID == 0 ||
-                string.Equals(flashlight.itemProperties.itemName, "Pro-flashlight", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(flashlight.itemProperties.itemName, ProFlashlightName, StringComparison.OrdinalIgnoreCase))
             {
                 return prefab;
             }
+
+            if (fallback == null && flashlight.flashlightTypeID == 0)
+            {
+                fallback = prefab;
+            }
         }
 
-        return null;
+        return fallback;
     }
 
     private static void RegisterLighthouseFlashlight(GameObject proPrefab)
@@ -95,8 +111,8 @@ internal static class LighthouseSetup
         lighthouseItem.batteryUsage = Mathf.Max(1f, cfg.BatteryDurationMinutes.Value * 60f);
         lighthouseItem.spawnPrefab = clonedPrefab;
 
-        Color bodyColor = ParseHexColor(cfg.BodyColorHex.Value, new Color(1f, 0.72f, 0.84f, 1f));
-        Color lightColor = ParseHexColor(cfg.LightColorHex.Value, Color.white);
+        Color bodyColor = BeamLight.ParseHexColor(cfg.BodyColorHex.Value, new Color(1f, 0.72f, 0.84f, 1f));
+        Color lightColor = BeamLight.ParseHexColor(cfg.LightColorHex.Value, BeamLight.DefaultColor);
 
         if (proItem.itemIcon != null)
         {
@@ -105,11 +121,7 @@ internal static class LighthouseSetup
 
         flashlight.itemProperties = lighthouseItem;
         flashlight.flashlightTypeID = 0;
-
-        if (clonedPrefab.GetComponent<LighthouseMarker>() == null)
-        {
-            clonedPrefab.AddComponent<LighthouseMarker>();
-        }
+        LighthouseItem = lighthouseItem;
 
         ConfigureLights(flashlight, lightColor, cfg);
         ApplyBodyTint(flashlight, bodyColor);
@@ -131,35 +143,19 @@ internal static class LighthouseSetup
             $"Intensity: {cfg.LightIntensity.Value}, Range: {cfg.LightRange.Value}m).");
     }
 
-    internal static void ApplyBeamSettings(Light bulb, ModConfig cfg)
-    {
-        Color lightColor = ParseHexColor(cfg.LightColorHex.Value, new Color(1f, 0.894f, 0.925f, 1f));
-        bulb.color = lightColor;
-        bulb.intensity = Mathf.Max(1f, cfg.LightIntensity.Value);
-        bulb.range = Mathf.Max(1f, cfg.LightRange.Value);
-        bulb.spotAngle = Mathf.Clamp(cfg.LightSpotAngle.Value, 10f, 170f);
-        bulb.innerSpotAngle = Mathf.Clamp(cfg.LightInnerSpotAngle.Value, 5f, bulb.spotAngle);
-
-        HDAdditionalLightData? hdBulb = bulb.GetComponent<HDAdditionalLightData>();
-        if (hdBulb != null)
-        {
-            hdBulb.intensity = bulb.intensity;
-            hdBulb.volumetricDimmer = Mathf.Clamp(cfg.VolumetricDimmer.Value, 0f, 2f);
-            hdBulb.affectsVolumetric = cfg.VolumetricDimmer.Value > 0.001f;
-            hdBulb.innerSpotPercent = Mathf.Clamp((bulb.innerSpotAngle / bulb.spotAngle) * 100f, 0f, 100f);
-        }
-    }
-
     private static void ConfigureLights(FlashlightItem flashlight, Color lightColor, ModConfig cfg)
     {
         if (flashlight.flashlightBulb != null)
         {
-            ApplyBeamSettings(flashlight.flashlightBulb, cfg);
+            BeamLight.LogDiagnostics("Pro-flashlight bulb (vanilla)", flashlight.flashlightBulb);
+            BeamLight.ApplyLighthouse(flashlight.flashlightBulb, cfg);
+            BeamLight.LogDiagnostics("Lighthouse bulb", flashlight.flashlightBulb);
         }
 
         if (flashlight.flashlightBulbGlow != null)
         {
             Light glow = flashlight.flashlightBulbGlow;
+            BeamLight.LogDiagnostics("Pro-flashlight glow (vanilla)", glow);
             glow.color = lightColor;
             glow.intensity = Mathf.Max(0f, cfg.GlowIntensity.Value);
             glow.range = Mathf.Max(0.5f, cfg.GlowRange.Value);
@@ -170,6 +166,8 @@ internal static class LighthouseSetup
                 hdGlow.affectsVolumetric = false;
                 hdGlow.volumetricDimmer = 0f;
             }
+
+            BeamLight.LogDiagnostics("Lighthouse glow", glow);
         }
     }
 
@@ -312,15 +310,5 @@ internal static class LighthouseSetup
         RenderTexture.active = prev;
         RenderTexture.ReleaseTemporary(rt);
         return copy;
-    }
-
-    private static Color ParseHexColor(string hex, Color fallback)
-    {
-        if (!string.IsNullOrWhiteSpace(hex) && ColorUtility.TryParseHtmlString(hex.Trim(), out Color parsed))
-        {
-            return parsed;
-        }
-
-        return fallback;
     }
 }
