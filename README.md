@@ -8,11 +8,11 @@ A Lethal Company mod that adds the **Lighthouse Flashlight**, a high-output, wid
 - Wide `155°` beam (`220m` range) with reduced HDRP volumetric fog glare so it lights up rooms and corridors without creating a blinding white wall in front of you.
 - Warm white light with a soft rose tint (`#FFE4EC`) and a pastel pink body and inventory icon.
 - Syncs the player's shoulder/helmet light when pocketed or toggled with mods like `FlashlightToggle` (`F` key), restoring the default helmet light when switching back to other flashlights.
-- Full BepInEx configuration (`felip.LighthouseFlashlight.cfg`) for price, weight, battery duration, intensity, range, cone angles, fog glare, light color, and body tint.
+- Full BepInEx configuration (`Muowl.LighthouseFlashlight.cfg`) for price, weight, battery duration, intensity, range, cone angles, fog glare, light color, and body tint.
 
 ## Configuration
 
-Run the game once with the mod installed to generate `BepInEx/config/felip.LighthouseFlashlight.cfg`:
+Run the game once with the mod installed to generate `BepInEx/config/Muowl.LighthouseFlashlight.cfg`:
 
 | Setting | Default | Description |
 | --- | --- | --- |

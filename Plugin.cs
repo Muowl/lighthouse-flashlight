@@ -8,7 +8,7 @@ namespace LighthouseFlashlight;
 [BepInDependency(LethalLib.Plugin.ModGUID, BepInDependency.DependencyFlags.HardDependency)]
 public sealed class Plugin : BaseUnityPlugin
 {
-    public const string PluginGuid = "felip.LighthouseFlashlight";
+    public const string PluginGuid = "Muowl.LighthouseFlashlight";
     public const string PluginName = "Lighthouse Flashlight";
     public const string PluginVersion = "1.0.0";
 
