@@ -10,7 +10,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "Muowl.LighthouseFlashlight";
     public const string PluginName = "Lighthouse Flashlight";
-    public const string PluginVersion = "1.0.3";
+    public const string PluginVersion = "1.0.4";
 
     internal static ManualLogSource Log { get; private set; } = null!;
     internal static ModConfig ModConfig { get; private set; } = null!;
@@ -26,6 +26,7 @@ public sealed class Plugin : BaseUnityPlugin
         _harmony.PatchAll(typeof(LighthouseSetup));
         _harmony.PatchAll(typeof(HelmetLightPatch));
         _harmony.PatchAll(typeof(ItemPersistencePatch));
+        _harmony.PatchAll(typeof(TerminalStorePatch));
 
         Log.LogInfo($"{PluginName} v{PluginVersion} loaded.");
     }

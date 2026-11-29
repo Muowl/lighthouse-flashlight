@@ -6,6 +6,7 @@ public sealed class ModConfig
 {
     public ConfigEntry<string> ItemName { get; }
     public ConfigEntry<int> Price { get; }
+    public ConfigEntry<string> TerminalColorHex { get; }
     public ConfigEntry<float> WeightLbs { get; }
     public ConfigEntry<float> BatteryDurationMinutes { get; }
 
@@ -36,6 +37,12 @@ public sealed class ModConfig
             "Price",
             30,
             "Store price in credits.");
+
+        TerminalColorHex = config.Bind(
+            "Shop",
+            "TerminalColorHex",
+            "#FFB8D6",
+            "Color of the item name in the terminal store (#RRGGBB). Default is the same light pink as the body. Leave empty to keep the terminal's green.");
 
         WeightLbs = config.Bind(
             "General",

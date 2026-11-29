@@ -129,8 +129,10 @@ internal static class LighthouseSetup
         TerminalNode infoNode = ScriptableObject.CreateInstance<TerminalNode>();
         infoNode.name = "LighthouseFlashlightInfo";
         infoNode.clearPreviousText = true;
+        string? colorTag = TerminalStorePatch.TerminalColorTag();
+        string infoTitle = colorTag != null ? $"{colorTag}{cfg.ItemName.Value}</color>" : cfg.ItemName.Value;
         infoNode.displayText =
-            $"{cfg.ItemName.Value}\n\n" +
+            $"{infoTitle}\n\n" +
             $"High-output warm-rosy beam built for wide, long-range visibility.\n" +
             $"Battery life: {cfg.BatteryDurationMinutes.Value:0.#} minutes.\n" +
             $"Weight: {cfg.WeightLbs.Value:0.#} lbs.\n\n";

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- The Lighthouse is now listed right below the Pro-flashlight in the Terminal store, with its name in the flashlight's light pink. Only the displayed text changes, so buying, sales and other store mods keep working.
+- The Lighthouse info page title uses the same pink.
+- New `[Shop] TerminalColorHex` setting (default `#FFB8D6`). Leave it empty to keep the Terminal's green.
+
 ## 1.0.3
 
 - Fixed the Lighthouse disappearing after reloading a save. The item is cloned with LethalLib, whose template is hidden from Unity scene searches, and spawned copies inherited that, so the game never wrote them to the save file. Spawned Lighthouses are now visible to the game like any vanilla item.

@@ -18,6 +18,7 @@ Run the game once with the mod installed to generate `BepInEx/config/Muowl.Light
 | --- | --- | --- |
 | `ItemName` | `Lighthouse Flashlight` | Name shown in the Terminal and inventory |
 | `Price` | `30` | Store price in credits |
+| `TerminalColorHex` | `#FFB8D6` | Item name color in the Terminal store (empty = default green) |
 | `WeightLbs` | `5` | Item weight in lbs |
 | `BatteryDurationMinutes` | `20` | Battery life in minutes |
 | `Intensity` | `3800` | Spotlight intensity in HDRP lumens |
