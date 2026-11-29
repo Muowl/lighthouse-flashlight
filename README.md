@@ -17,8 +17,8 @@ Run the game once with the mod installed to generate `BepInEx/config/felip.Light
 | Setting | Default | Description |
 | --- | --- | --- |
 | `ItemName` | `Lighthouse Flashlight` | Name shown in the Terminal and inventory |
-| `Price` | `15` | Store price in credits (test default) |
-| `WeightLbs` | `0` | Item weight in lbs (test default) |
+| `Price` | `30` | Store price in credits |
+| `WeightLbs` | `5` | Item weight in lbs |
 | `BatteryDurationMinutes` | `20` | Battery life in minutes |
 | `Intensity` | `3800` | Spotlight intensity in HDRP lumens |
 | `Range` | `220` | Beam reach in meters |

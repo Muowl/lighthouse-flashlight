@@ -32,14 +32,14 @@ public sealed class ModConfig
         Price = config.Bind(
             "Shop",
             "Price",
-            15,
-            "Store price in credits. Default 15 matches the standard Flashlight for testing.");
+            30,
+            "Store price in credits.");
 
         WeightLbs = config.Bind(
             "General",
             "WeightLbs",
-            0f,
-            "Weight in lbs. Default 0 matches the standard Flashlight for testing (Pro-flashlight is 5 lbs).");
+            5f,
+            "Weight in lbs (same as Pro-flashlight).");
 
         BatteryDurationMinutes = config.Bind(
             "General",
